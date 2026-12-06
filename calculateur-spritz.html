@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculateur de dosage Spritz</title>
+<style>
+  :root {
+    --orange: #e85d1f;
+    --orange-dark: #c94a12;
+    --cream: #fdf6ec;
+    --dark: #3a2416;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: linear-gradient(160deg, #fdf6ec 0%, #fbe8d3 100%);
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    background: #fffdf9;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(200, 100, 30, 0.15);
+    max-width: 480px;
+    width: 100%;
+    padding: 28px 26px 32px;
+  }
+  h1 {
+    font-size: 1.5rem;
+    text-align: center;
+    color: var(--orange-dark);
+    margin: 0 0 4px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #8a6a4f;
+    margin-bottom: 22px;
+    font-style: italic;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 18px;
+  }
+  .presets button {
+    background: #fff1e0;
+    border: 1px solid #f0c199;
+    color: var(--orange-dark);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s ease;
+  }
+  .presets button:hover {
+    background: var(--orange);
+    color: white;
+  }
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  input[type="number"] {
+    flex: 1;
+    padding: 12px 14px;
+    font-size: 1.1rem;
+    border: 2px solid #f0c199;
+    border-radius: 10px;
+    font-family: inherit;
+    color: var(--dark);
+  }
+  input[type="number"]:focus {
+    outline: none;
+    border-color: var(--orange);
+  }
+  select {
+    padding: 12px 10px;
+    font-size: 1rem;
+    border: 2px solid #f0c199;
+    border-radius: 10px;
+    font-family: inherit;
+    background: white;
+    color: var(--dark);
+  }
+  .ice-options {
+    margin-bottom: 22px;
+    background: #f4f8fb;
+    border-radius: 12px;
+    padding: 12px 14px;
+    border: 1px solid #d6e6f0;
+  }
+  .ice-title {
+    font-size: 0.85rem;
+    color: #4a7a94;
+    margin-bottom: 8px;
+    font-weight: bold;
+  }
+  .ice-choices {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ice-choices label {
+    font-size: 0.95rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .result-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--cream);
+    padding: 14px 16px;
+    border-radius: 12px;
+    border-left: 5px solid var(--orange);
+  }
+  .result-row.eau { border-left-color: #6fb3e0; }
+  .result-row.prosecco { border-left-color: #d4c04a; }
+  .label {
+    font-size: 1rem;
+  }
+  .label .part {
+    display: block;
+    font-size: 0.75rem;
+    color: #a0805f;
+  }
+  .amount {
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--orange-dark);
+    white-space: nowrap;
+  }
+  .result-row.eau .amount { color: #2f7bb0; }
+  .result-row.prosecco .amount { color: #a9950f; }
+  .total {
+    margin-top: 6px;
+    text-align: center;
+    font-size: 0.85rem;
+    color: #8a6a4f;
+  }
+  .footer-note {
+    margin-top: 20px;
+    font-size: 0.75rem;
+    color: #a0805f;
+    text-align: center;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>🍹 Calculateur de Spritz</h1>
+  <div class="subtitle">2 volumes Campari/Apérol · 3 volumes Prosecco · 1 volume eau gazeuse</div>
+
+  <div class="presets">
+    <button data-vol="250">Verre 25 cl</button>
+    <button data-vol="330">Verre 33 cl</button>
+    <button data-vol="500">Verre 50 cl</button>
+    <button data-vol="5000">Fût 5 L</button>
+  </div>
+
+  <div class="input-row">
+    <input type="number" id="volumeInput" placeholder="Volume total" value="250" min="0" step="1">
+    <select id="unitSelect">
+      <option value="1">ml</option>
+      <option value="1000">L</option>
+    </select>
+  </div>
+
+  <div class="ice-options">
+    <div class="ice-title">Glaçons</div>
+    <div class="ice-choices">
+      <label><input type="radio" name="ice" value="0" checked> Pas de glaçons</label>
+      <label><input type="radio" name="ice" value="0.3333"> ⅓ du verre</label>
+      <label><input type="radio" name="ice" value="0.5"> ½ du verre</label>
+    </div>
+  </div>
+
+  <div class="results">
+    <div class="result-row campari">
+      <div class="label">Campari / Apérol<span class="part">2/6 du volume</span></div>
+      <div class="amount" id="resultCampari">-- ml</div>
+    </div>
+    <div class="result-row prosecco">
+      <div class="label">Prosecco<span class="part">3/6 du volume</span></div>
+      <div class="amount" id="resultProsecco">-- ml</div>
+    </div>
+    <div class="result-row eau">
+      <div class="label">Eau gazeuse<span class="part">1/6 du volume liquide</span></div>
+      <div class="amount" id="resultEau">-- ml</div>
+    </div>
+  </div>
+
+  <div class="total" id="totalDisplay"></div>
+  <div class="total" id="iceDisplay"></div>
+
+  <div class="footer-note">
+    Astuce fût Beer Up : verse d'abord le Campari, puis le Prosecco, puis l'eau gazeuse en dernier pour préserver les bulles.
+  </div>
+</div>
+
+<script>
+  const volumeInput = document.getElementById('volumeInput');
+  const unitSelect = document.getElementById('unitSelect');
+
+  function formatAmount(ml) {
+    if (ml >= 1000) {
+      return (ml / 1000).toLocaleString('fr-FR', {maximumFractionDigits: 2}) + ' L';
+    }
+    return ml.toLocaleString('fr-FR', {maximumFractionDigits: 0}) + ' ml';
+  }
+
+  function getIceFraction() {
+    const checked = document.querySelector('input[name="ice"]:checked');
+    return checked ? parseFloat(checked.value) : 0;
+  }
+
+  function calculate() {
+    const rawValue = parseFloat(volumeInput.value) || 0;
+    const unitFactor = parseFloat(unitSelect.value);
+    const totalMl = rawValue * unitFactor;
+
+    const iceFraction = getIceFraction();
+    const iceMl = totalMl * iceFraction;
+    const liquidMl = totalMl - iceMl;
+
+    const campariMl = liquidMl * 2 / 6;
+    const proseccoMl = liquidMl * 3 / 6;
+    const eauMl = liquidMl * 1 / 6;
+
+    document.getElementById('resultCampari').textContent = formatAmount(campariMl);
+    document.getElementById('resultProsecco').textContent = formatAmount(proseccoMl);
+    document.getElementById('resultEau').textContent = formatAmount(eauMl);
+    document.getElementById('totalDisplay').textContent = totalMl > 0
+      ? `Volume du verre/fût : ${formatAmount(totalMl)}`
+      : '';
+    document.getElementById('iceDisplay').textContent = (totalMl > 0 && iceFraction > 0)
+      ? `dont glaçons : ${formatAmount(iceMl)} — liquide : ${formatAmount(liquidMl)}`
+      : '';
+  }
+
+  volumeInput.addEventListener('input', calculate);
+  unitSelect.addEventListener('change', calculate);
+  document.querySelectorAll('input[name="ice"]').forEach(radio => {
+    radio.addEventListener('change', calculate);
+  });
+
+  document.querySelectorAll('.presets button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ml = parseFloat(btn.dataset.vol);
+      if (ml >= 1000) {
+        volumeInput.value = ml / 1000;
+        unitSelect.value = '1000';
+      } else {
+        volumeInput.value = ml;
+        unitSelect.value = '1';
+      }
+      calculate();
+    });
+  });
+
+  calculate();
+</script>
+</body>
+</html>
