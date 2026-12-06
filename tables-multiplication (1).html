@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>⚡ Tables de Multiplication</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --blue: #4f8ef7;
+  --pink: #f76fae;
+  --green: #2ecc71;
+  --orange: #f39c12;
+  --red: #e74c3c;
+  --purple: #9b59b6;
+  --grad: linear-gradient(135deg, #4f8ef7, #f76fae);
+  --grad-r: linear-gradient(135deg, #f76fae, #4f8ef7);
+  --shadow: 0 4px 20px rgba(0,0,0,0.12);
+  --radius: 16px;
+}
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: #f0f4ff;
+  overflow: hidden;
+  height: 100vh; height: 100dvh;
+  width: 100vw;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ============ SCREENS ============ */
+.screen {
+  position: fixed; inset: 0; z-index: 1;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+  overflow-y: auto;
+  display: flex; flex-direction: column;
+  align-items: center;
+  background: #f0f4ff;
+  height: 100vh; height: 100dvh;
+}
+.screen.active { opacity: 1; pointer-events: all; }
+
+/* ============ SPLASH ============ */
+#splash {
+  justify-content: center;
+  background: linear-gradient(160deg, #eaf1ff 0%, #fce4f0 100%);
+}
+.splash-emoji { font-size: 80px; animation: bounceIn 0.6s ease; margin-bottom: 12px; }
+.splash-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 2.2rem; font-weight: 800;
+  background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  margin-bottom: 8px;
+}
+.splash-sub { color: #888; font-size: 1rem; margin-bottom: 32px; }
+.splash-bar-wrap { width: 220px; height: 10px; background: #dde5ff; border-radius: 99px; overflow: hidden; }
+.splash-bar { height: 100%; width: 0; background: var(--grad); border-radius: 99px; transition: width 2.4s linear; }
+
+/* ============ HOME ============ */
+#home {
+  justify-content: flex-start;
+  padding: 0 16px 24px;
+}
+.home-header {
+  width: 100%; text-align: center;
+  padding: 40px 0 24px;
+}
+.home-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: 2rem; font-weight: 800;
+  background: var(--grad); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.home-sub { color: #888; font-size: 0.9rem; margin-top: 4px; }
+
+.btn-play {
+  width: 100%; max-width: 360px;
+  padding: 20px;
+  background: var(--grad);
+  border: none; border-radius: 20px;
+  font-family: 'Baloo 2', cursive;
+  font-size: 1.6rem; font-weight: 800;
+  color: white; cursor: pointer;
+  box-shadow: 0 6px 24px rgba(79,142,247,0.35);
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  transition: transform 0.15s, box-shadow 0.15s;
+  margin-bottom: 20px;
+}
+.btn-play:active { transform: scale(0.97); box-shadow: 0 2px 10px rgba(79,142,247,0.3); }
+
+.home-actions {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 12px; width: 100%; max-width: 360px;
+  margin-bottom: 20px;
+}
+.btn-secondary {
+  background: white; border: 1.5px solid #e0e0e0;
+  border-radius: var(--radius); padding: 14px 8px;
+  font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 700;
+  color: #555; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.btn-secondary:active { background: #f0f4ff; border-color: var(--blue); color: var(--blue); }
+
+/* progress stars home */
+.home-progress {
+  width: 100%; max-width: 360px;
+  background: white; border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow);
+}
+.home-progress h3 {
+  font-family: 'Baloo 2', cursive;
+  font-size: 0.95rem; color: #555; margin-bottom: 10px;
+}
+.tables-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.table-chip {
+  background: #f0f4ff;
+  border-radius: 10px; padding: 8px 4px;
+  text-align: center;
+  font-family: 'Baloo 2', cursive; font-weight: 700;
+  font-size: 0.9rem; color: #666;
+}
+.table-chip.mastered { background: linear-gradient(135deg,#c8f7d8,#d8f7fe); color: #1a7a4a; }
+.table-chip.learning { background: linear-gradient(135deg,#fff3c8,#ffd8e8); color: #b85a00; }
+.table-chip .chip-label { font-size: 0.7rem; font-weight: 600; opacity: 0.7; display: block; }
+
+/* ============ CONFIG ============ */
+#config { padding: 0 16px 24px; }
+.config-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 20px 0 16px; width: 100%;
+}
+.btn-back {
+  background: white; border: 1.5px solid #e0e0e0;
+  border-radius: 12px; width: 40px; height: 40px;
+  font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.config-title {
+  font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800; color: #333;
+}
+.config-section { width: 100%; margin-bottom: 20px; }
+.config-section h3 {
+  font-size: 0.8rem; font-weight: 700; color: #888;
+  text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
+}
+.size-row { display: flex; gap: 8px; }
+.btn-size {
+  flex: 1; padding: 10px 0;
+  background: white; border: 2px solid #e0e0e0;
+  border-radius: 12px; cursor: pointer;
+  font-family: 'Baloo 2', cursive; font-weight: 700; font-size: 1rem; color: #666;
+  transition: all 0.15s;
+}
+.btn-size.active { background: var(--pink); border-color: var(--pink); color: white; }
+
+.themes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.btn-theme {
+  background: white; border: 2px solid #e0e0e0;
+  border-radius: var(--radius); padding: 12px;
+  cursor: pointer; display: flex; align-items: center; gap: 10px;
+  font-family: 'Nunito', sans-serif; font-weight: 700; color: #555;
+  font-size: 0.9rem; transition: all 0.15s;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+.btn-theme.active { background: #eaf1ff; border-color: var(--blue); color: var(--blue); }
+.btn-theme .theme-icon { font-size: 1.5rem; }
+.btn-theme .theme-badge {
+  margin-left: auto; background: #e0e0e0;
+  border-radius: 99px; padding: 2px 7px;
+  font-size: 0.72rem; font-weight: 800; color: #666;
+}
+.btn-theme.active .theme-badge { background: var(--blue); color: white; }
+
+.btn-start {
+  width: 100%; padding: 18px;
+  background: var(--grad); border: none; border-radius: 18px;
+  font-family: 'Baloo 2', cursive; font-size: 1.3rem; font-weight: 800;
+  color: white; cursor: pointer;
+  box-shadow: 0 4px 18px rgba(79,142,247,0.3);
+  transition: all 0.15s;
+}
+.btn-start:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; }
+.btn-start:not(:disabled):active { transform: scale(0.97); }
+
+/* ============ QUIZ ============ */
+#quiz {
+  padding: 0;
+  justify-content: flex-start;
+  background: linear-gradient(160deg, #eaf1ff 0%, #fce4f0 60%, #f0f4ff 100%);
+  min-height: 100vh; min-height: 100dvh;
+}
+.quiz-top {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 16px 8px; width: 100%;
+}
+.quiz-progress-text {
+  font-family: 'Baloo 2', cursive; font-weight: 700; color: #555; font-size: 0.9rem;
+}
+.quiz-stars { font-size: 1.2rem; letter-spacing: 2px; }
+.btn-quit {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,0.8); border: 1.5px solid #ddd;
+  font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.quiz-bar-wrap { width: 100%; height: 8px; background: rgba(0,0,0,0.08); }
+.quiz-bar { height: 100%; background: var(--grad); transition: width 0.4s ease; }
+
+.quiz-card {
+  background: white; border-radius: 24px;
+  margin: 16px; padding: 24px;
+  box-shadow: 0 8px 32px rgba(79,142,247,0.15);
+  width: calc(100% - 32px);
+  display: flex; flex-direction: column; align-items: center;
+}
+.question-emoji { font-size: 56px; margin-bottom: 12px; }
+.question-text {
+  font-family: 'Baloo 2', cursive; font-size: 2.6rem; font-weight: 800;
+  color: #2d3a5e; margin-bottom: 6px; letter-spacing: -1px;
+}
+.question-hint { color: #aaa; font-size: 0.85rem; margin-bottom: 20px; }
+
+.answer-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
+.btn-answer {
+  padding: 18px 8px;
+  background: #f0f4ff; border: 2.5px solid #dde5ff;
+  border-radius: 16px; cursor: pointer;
+  font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1.5rem;
+  color: #4f8ef7; transition: all 0.15s;
+}
+.btn-answer:active { transform: scale(0.96); }
+.btn-answer.correct { background: #d4f7e8; border-color: var(--green); color: #1a7a4a; animation: correctBounce 0.4s ease; }
+.btn-answer.wrong { background: #fde8e8; border-color: var(--red); color: var(--red); animation: shake 0.4s ease; }
+.btn-answer.reveal { background: #d4f7e8; border-color: var(--green); color: #1a7a4a; }
+.btn-answer:disabled { cursor: not-allowed; opacity: 0.85; }
+
+.feedback-box {
+  margin-top: 16px; padding: 12px 16px;
+  border-radius: 12px; text-align: center; width: 100%;
+  font-weight: 700; font-size: 0.95rem; display: none;
+}
+.feedback-box.correct { background: #d4f7e8; color: #1a7a4a; display: block; }
+.feedback-box.wrong { background: #fde8e8; color: #c0392b; display: block; }
+.feedback-emoji { font-size: 1.3rem; margin-right: 4px; }
+
+.timer-bar-wrap { width: 100%; height: 6px; background: #eee; border-radius: 99px; margin-top: 14px; overflow: hidden; }
+.timer-bar { height: 100%; width: 100%; background: var(--green); border-radius: 99px; transition: width linear, background 0.5s; }
+
+.btn-next {
+  margin-top: 14px; padding: 14px 28px;
+  background: var(--grad); border: none; border-radius: 14px;
+  font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800;
+  color: white; cursor: pointer;
+  box-shadow: 0 4px 14px rgba(79,142,247,0.3);
+  display: none;
+}
+
+.streak-badge {
+  position: fixed; top: 90px; left: 50%; transform: translateX(-50%);
+  background: linear-gradient(135deg,#ffb347,#ff7c7c);
+  color: white; border-radius: 99px; padding: 8px 18px;
+  font-family: 'Baloo 2', cursive; font-size: 1rem; font-weight: 800;
+  box-shadow: 0 4px 16px rgba(255,100,0,0.4);
+  z-index: 50; opacity: 0; pointer-events: none;
+  transition: opacity 0.3s;
+}
+.streak-badge.show { opacity: 1; }
+
+/* ============ RESULT ============ */
+#result {
+  justify-content: center; padding: 24px 16px;
+}
+.result-trophy { font-size: 80px; animation: bounceIn 0.6s ease; margin-bottom: 8px; }
+.result-title {
+  font-family: 'Baloo 2', cursive; font-size: 1.8rem; font-weight: 800;
+  color: #333; margin-bottom: 4px; text-align: center;
+}
+.result-score {
+  font-size: 1rem; color: #888; margin-bottom: 24px; text-align: center;
+}
+.result-score span { font-weight: 800; color: var(--blue); font-size: 1.2rem; }
+
+.result-detail {
+  width: 100%; max-width: 360px; background: white;
+  border-radius: var(--radius); padding: 16px; margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.result-detail h3 { font-family:'Baloo 2',cursive; font-size:0.85rem; color:#888; margin-bottom:10px; }
+.result-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 6px 0; border-bottom: 1px solid #f0f0f0; font-size: 0.9rem;
+}
+.result-row:last-child { border-bottom: none; }
+.result-row .label { color: #555; }
+.result-row .val { font-weight: 800; color: #333; }
+.result-row .val.ok { color: var(--green); }
+.result-row .val.nok { color: var(--red); }
+
+.result-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; }
+.btn-result {
+  width: 100%; padding: 16px;
+  border-radius: 14px; border: none; cursor: pointer;
+  font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.15s;
+}
+.btn-result.primary { background: var(--grad); color: white; box-shadow: 0 4px 14px rgba(79,142,247,0.3); }
+.btn-result.secondary { background: white; color: #555; border: 1.5px solid #e0e0e0; }
+.btn-result.danger { background: #fde8e8; color: var(--red); border: 1.5px solid #f5c6c6; }
+.btn-result:active { transform: scale(0.97); }
+
+/* ============ PANELS ============ */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+  z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.rpanel, .lpanel {
+  position: fixed; top: 0; bottom: 0; width: min(340px, 92vw);
+  background: white; z-index: 101;
+  display: flex; flex-direction: column;
+  transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+  height: 100dvh;
+}
+.rpanel { right: 0; transform: translateX(100%); }
+.lpanel { left: 0; transform: translateX(-100%); }
+.rpanel.open { transform: translateX(0); }
+.lpanel.open { transform: translateX(0); }
+
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 16px; border-bottom: 1px solid #f0f0f0; flex-shrink: 0;
+}
+.panel-title {
+  font-family: 'Baloo 2', cursive; font-size: 1.1rem; font-weight: 800; color: #333;
+}
+.btn-close-panel {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: #f0f0f0; border: none; font-size: 1.1rem; cursor: pointer;
+}
+.panel-body { overflow-y: auto; flex: 1; min-height: 0; padding: 16px; }
+
+/* Stats panel */
+.stat-big { text-align: center; margin-bottom: 20px; }
+.stat-big .val { font-family:'Baloo 2',cursive; font-size:3rem; font-weight:800; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.stat-big .sub { color:#888; font-size:0.85rem; }
+.stat-section { margin-bottom: 20px; }
+.stat-section h4 { font-family:'Baloo 2',cursive; font-size:0.8rem; color:#aaa; text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+.stat-row { display:flex; align-items:center; gap:8px; margin-bottom:6px; font-size:0.85rem; }
+.stat-row .label { flex:1; color:#555; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stat-bar-wrap { width:80px; height:8px; background:#eee; border-radius:99px; overflow:hidden; flex-shrink:0; }
+.stat-bar { height:100%; border-radius:99px; }
+.stat-bar.good { background: var(--green); }
+.stat-bar.bad { background: var(--red); }
+.stat-row .pct { width:36px; text-align:right; font-weight:700; color:#333; }
+.history-item { background:#f7f7f7; border-radius:10px; padding:10px 12px; margin-bottom:8px; font-size:0.82rem; }
+.history-item .hi-top { display:flex; justify-content:space-between; margin-bottom:2px; }
+.history-item .hi-theme { font-weight:700; color:#333; }
+.history-item .hi-score { font-weight:800; }
+.history-item .hi-score.great { color:var(--green); }
+.history-item .hi-score.ok { color:var(--orange); }
+.history-item .hi-score.bad { color:var(--red); }
+.history-item .hi-sub { color:#aaa; }
+
+.svg-chart { width:100%; height:80px; }
+
+.panel-footer { padding:12px 16px; border-top:1px solid #f0f0f0; flex-shrink:0; }
+.btn-reset { width:100%; padding:12px; background:#fde8e8; border:1.5px solid #f5c6c6; border-radius:12px; color:var(--red); font-family:'Nunito',sans-serif; font-weight:700; cursor:pointer; }
+
+/* Tables list panel */
+.filter-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.filter-pill {
+  padding:6px 14px; border-radius:99px;
+  background:#f0f0f0; border:none; cursor:pointer;
+  font-family:'Nunito',sans-serif; font-weight:700; font-size:0.8rem; color:#555;
+}
+.filter-pill.active { background:var(--blue); color:white; }
+.word-row {
+  display:flex; align-items:center; gap:10px;
+  padding:10px 0; border-bottom:1px solid #f5f5f5;
+}
+.word-row .wr-icon { font-size:1.4rem; width:32px; text-align:center; }
+.word-row .wr-label { flex:1; font-weight:700; color:#333; font-size:0.9rem; }
+.word-row .wr-result { color:#888; font-size:0.8rem; }
+.word-row .wr-fav { font-size:1.3rem; cursor:pointer; background:none; border:none; }
+
+/* Rules panel */
+.rules-tabs { display:flex; gap:6px; margin-bottom:14px; overflow-x:auto; }
+.rules-tab { padding:7px 14px; border-radius:99px; border:2px solid #e0e0e0; background:white; cursor:pointer; font-family:'Nunito',sans-serif; font-weight:700; font-size:0.8rem; color:#666; white-space:nowrap; }
+.rules-tab.active { background:var(--blue); border-color:var(--blue); color:white; }
+.rules-content { display:none; }
+.rules-content.active { display:block; }
+.rules-table { width:100%; border-collapse:collapse; font-size:0.85rem; margin-bottom:12px; }
+.rules-table th { background:#f0f4ff; color:var(--blue); font-weight:700; padding:8px; text-align:left; }
+.rules-table td { padding:7px 8px; border-bottom:1px solid #f0f0f0; color:#444; }
+.rules-table tr:last-child td { border-bottom:none; }
+.rules-tip { background:#fffde7; border-left:3px solid #f9a825; border-radius:0 10px 10px 0; padding:10px 12px; font-size:0.85rem; color:#6d4c00; margin-bottom:10px; }
+.rules-green { background:#e8f5e9; border-left:3px solid var(--green); border-radius:0 10px 10px 0; padding:10px 12px; font-size:0.85rem; color:#1a5e34; }
+
+/* ============ MODAL ============ */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:200;
+  display:flex; align-items:center; justify-content:center; padding:16px;
+  opacity:0; pointer-events:none; transition:opacity 0.2s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal-box { background:white; border-radius:20px; padding:24px; width:100%; max-width:340px; box-shadow:0 16px 48px rgba(0,0,0,0.2); }
+.modal-title { font-family:'Baloo 2',cursive; font-size:1.1rem; font-weight:800; color:#333; margin-bottom:16px; }
+.modal-check { display:flex; align-items:center; gap:10px; margin-bottom:12px; cursor:pointer; }
+.modal-check input { width:18px; height:18px; cursor:pointer; }
+.modal-check label { font-size:0.9rem; color:#555; cursor:pointer; }
+.modal-actions { display:flex; gap:10px; margin-top:16px; }
+.modal-btn { flex:1; padding:12px; border-radius:12px; font-family:'Nunito',sans-serif; font-weight:700; cursor:pointer; border:none; font-size:0.9rem; }
+.modal-btn.cancel { background:#f0f0f0; color:#555; }
+.modal-btn.confirm { background:var(--red); color:white; }
+
+/* ============ RANDOM BUTTON ============ */
+.btn-theme.random-btn {
+  grid-column: span 2;
+  border-style: dashed;
+  background: linear-gradient(135deg, #f8f0ff, #fff0f8);
+  border-color: #c9b0f0;
+  color: #7c3aed;
+  font-size: 0.95rem;
+}
+.btn-theme.random-btn .theme-badge { background: #e4d8ff; color: #7c3aed; }
+.btn-theme.random-btn.active {
+  background: linear-gradient(135deg, #ede9ff, #fce4f5);
+  border-color: #7c3aed; border-style: solid;
+  color: #5b21b6;
+}
+.btn-theme.random-btn.active .theme-badge { background: #7c3aed; color: white; }
+
+/* ============ MODE MODAL (bottom sheet) ============ */
+.mode-overlay {
+  position: fixed; inset: 0; z-index: 150;
+  background: rgba(0,0,0,0.5);
+  display: flex; align-items: flex-end; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.25s;
+}
+.mode-overlay.open { opacity: 1; pointer-events: all; }
+
+.mode-sheet {
+  background: white;
+  border-radius: 24px 24px 0 0;
+  padding: 12px 16px 36px;
+  width: 100%; max-width: 480px;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.18);
+}
+.mode-overlay.open .mode-sheet { transform: translateY(0); }
+
+.mode-sheet-handle {
+  width: 40px; height: 4px; background: #e0e0e0;
+  border-radius: 99px; margin: 0 auto 20px;
+}
+.mode-sheet-title {
+  font-family: 'Baloo 2', cursive; font-size: 1.2rem; font-weight: 800;
+  color: #333; text-align: center; margin-bottom: 4px;
+}
+.mode-sheet-sub { color: #aaa; font-size: 0.82rem; text-align: center; margin-bottom: 20px; }
+
+.mode-cards { display: flex; flex-direction: column; gap: 12px; }
+.mode-card {
+  border: 2.5px solid #e8e8e8; border-radius: 18px; padding: 16px;
+  cursor: pointer; display: flex; align-items: center; gap: 14px;
+  transition: all 0.18s; background: white; text-align: left;
+  width: 100%;
+}
+.mode-card:active { transform: scale(0.98); }
+.mode-card.selected { border-color: var(--blue); background: #eaf1ff; }
+.mode-card .mc-icon { font-size: 2.2rem; flex-shrink: 0; }
+.mode-card .mc-title {
+  font-family: 'Baloo 2', cursive; font-weight: 800; font-size: 1rem;
+  color: #333; margin-bottom: 2px;
+}
+.mode-card.selected .mc-title { color: var(--blue); }
+.mode-card .mc-desc { font-size: 0.8rem; color: #999; line-height: 1.4; }
+
+.mode-go-btn {
+  margin-top: 16px; width: 100%; padding: 17px;
+  background: var(--grad); border: none; border-radius: 16px;
+  font-family: 'Baloo 2', cursive; font-size: 1.2rem; font-weight: 800;
+  color: white; cursor: pointer;
+  box-shadow: 0 4px 18px rgba(79,142,247,0.35);
+  transition: transform 0.15s;
+}
+.mode-go-btn:active { transform: scale(0.97); }
+
+/* ============ KEYBOARD MODE ============ */
+.keyboard-wrap { width: 100%; display: none; }
+
+.kb-display {
+  background: #f0f4ff; border: 2.5px solid #dde5ff;
+  border-radius: 16px; padding: 14px 20px;
+  text-align: center; margin-bottom: 14px;
+  font-family: 'Baloo 2', cursive; font-size: 2.6rem; font-weight: 800;
+  color: #2d3a5e; min-height: 76px;
+  display: flex; align-items: center; justify-content: center;
+  transition: background 0.2s, border-color 0.2s;
+  position: relative;
+}
+.kb-display.correct { background: #d4f7e8; border-color: var(--green); color: #1a7a4a; animation: correctBounce 0.4s ease; }
+.kb-display.wrong   { background: #fde8e8; border-color: var(--red);   color: #c0392b; animation: shake 0.4s ease; }
+
+.kb-cursor {
+  display: inline-block; width: 3px; height: 2.4rem;
+  background: var(--blue); border-radius: 2px; margin-left: 3px;
+  animation: blink 1s step-end infinite; vertical-align: middle;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+.kb-display.locked .kb-cursor { display: none; }
+
+.kb-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, auto);
+  gap: 8px;
+}
+.kb-key {
+  height: 58px; padding: 0;
+  background: white; border: 2px solid #dde5ff;
+  border-radius: 14px; cursor: pointer;
+  font-family: 'Baloo 2', cursive; font-weight: 800;
+  font-size: 1.5rem; color: #4f8ef7;
+  box-shadow: 0 3px 0 #c8d8ff;
+  transition: transform 0.08s, box-shadow 0.08s;
+  display: flex; align-items: center; justify-content: center;
+}
+.kb-key:active  { transform: translateY(3px); box-shadow: 0 0px 0 #c8d8ff; }
+.kb-key:disabled { opacity: 0.35; cursor: not-allowed; }
+.kb-key.del     { color: #e74c3c; border-color: #fdd; background: #fff5f5; box-shadow: 0 3px 0 #f5bebe; font-size: 1.2rem; }
+.kb-key.del:active { transform: translateY(3px); box-shadow: 0 0 0 #f5bebe; }
+.kb-key.ok {
+  grid-column: span 3; height: 52px;
+  background: var(--grad); color: white; border: none;
+  font-size: 1.05rem; letter-spacing: 0.03em;
+  box-shadow: 0 4px 0 #2a6fd4;
+}
+.kb-key.ok:active  { transform: translateY(3px); box-shadow: 0 0 0 #2a6fd4; }
+.kb-key.ok:disabled { background: #ccc; box-shadow: 0 3px 0 #aaa; }
+
+/* ============ ANIMATIONS ============ */
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity:0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity:1; }
+}
+@keyframes correctBounce {
+  0%,100% { transform:scale(1); }
+  40% { transform:scale(1.06); }
+}
+@keyframes shake {
+  0%,100% { transform:translateX(0); }
+  25% { transform:translateX(-6px); }
+  75% { transform:translateX(6px); }
+}
+@keyframes timerPop {
+  0% { transform:scale(1); }
+  50% { transform:scale(1.08); }
+  100% { transform:scale(1); }
+}
+</style>
+</head>
+<body>
+
+<!-- ====== SPLASH ====== -->
+<div class="screen active" id="splash">
+  <div class="splash-emoji">⚡</div>
+  <div class="splash-title">Tables Éclair !</div>
+  <div class="splash-sub">Deviens un champion des multiplications</div>
+  <div class="splash-bar-wrap"><div class="splash-bar" id="splashBar"></div></div>
+</div>
+
+<!-- ====== HOME ====== -->
+<div class="screen" id="home">
+  <div class="home-header">
+    <div class="home-title">⚡ Tables Éclair !</div>
+    <div class="home-sub">Entraîne-toi aux multiplications</div>
+  </div>
+  <button class="btn-play" onclick="showConfig()">▶ Jouer</button>
+  <div class="home-actions">
+    <button class="btn-secondary" onclick="openList()">📋 Les tables</button>
+    <button class="btn-secondary" onclick="openStats()">📊 Statistiques</button>
+    <button class="btn-secondary" onclick="openRules()">📖 Astuces</button>
+    <button class="btn-secondary" id="btnSound" onclick="toggleSound()">🔊 Son activé</button>
+  </div>
+  <div class="home-progress">
+    <h3>📈 Mes tables</h3>
+    <div class="tables-grid" id="tablesGrid"></div>
+  </div>
+</div>
+
+<!-- ====== CONFIG ====== -->
+<div class="screen" id="config">
+  <div class="config-header">
+    <button class="btn-back" onclick="showScreen('home')">←</button>
+    <span class="config-title">Configurer la session</span>
+  </div>
+  <div class="config-section">
+    <h3>Nombre de questions</h3>
+    <div class="size-row">
+      <button class="btn-size active" data-size="5" onclick="setSize(5)">5</button>
+      <button class="btn-size" data-size="10" onclick="setSize(10)">10</button>
+      <button class="btn-size" data-size="15" onclick="setSize(15)">15</button>
+      <button class="btn-size" data-size="20" onclick="setSize(20)">20</button>
+    </div>
+  </div>
+  <div class="config-section">
+    <h3>Tables à entraîner</h3>
+    <div class="themes-grid" id="themesGrid"></div>
+  </div>
+  <button class="btn-start" id="btnStart" onclick="openModeModal()" disabled>✓ Commencer !</button>
+</div>
+
+<!-- ====== QUIZ ====== -->
+<div class="screen" id="quiz">
+  <div class="quiz-top">
+    <span class="quiz-progress-text" id="quizProg">Question 1 / 10</span>
+    <span class="quiz-stars" id="quizStars">⭐⭐⭐</span>
+    <button class="btn-quit" onclick="showScreen('home')">✕</button>
+  </div>
+  <div class="quiz-bar-wrap"><div class="quiz-bar" id="quizBar"></div></div>
+  <div class="quiz-card">
+    <div class="question-emoji" id="qEmoji">✖️</div>
+    <div class="question-text" id="qText">3 × 7 = ?</div>
+    <div class="question-hint" id="qHint">Choisis la bonne réponse</div>
+    <div class="answer-grid" id="answerGrid"></div>
+    <!-- KEYBOARD MODE -->
+    <div class="keyboard-wrap" id="keyboardWrap">
+      <div class="kb-display" id="kbDisplay">
+        <span id="kbValue">&nbsp;</span><span class="kb-cursor" id="kbCursor"></span>
+      </div>
+      <div class="kb-grid" id="kbGrid"></div>
+    </div>
+    <div class="feedback-box" id="feedbackBox"></div>
+    <div class="timer-bar-wrap"><div class="timer-bar" id="timerBar"></div></div>
+    <button class="btn-next" id="btnNext" onclick="nextQuestion()">⏭ Suivant</button>
+  </div>
+  <div class="streak-badge" id="streakBadge">🔥 Série de <span id="streakNum">3</span> !</div>
+</div>
+
+<!-- ====== RESULT ====== -->
+<div class="screen" id="result">
+  <div class="result-trophy" id="resultTrophy">🏆</div>
+  <div class="result-title" id="resultTitle">Bravo !</div>
+  <div class="result-score" id="resultScore">10 / 10 bonnes réponses</div>
+  <div class="result-detail">
+    <h3>Détail de la session</h3>
+    <div class="result-row"><span class="label">✅ Bonnes réponses</span><span class="val ok" id="resOk">10</span></div>
+    <div class="result-row"><span class="label">❌ Erreurs</span><span class="val nok" id="resNok">0</span></div>
+    <div class="result-row"><span class="label">🔥 Meilleure série</span><span class="val" id="resBest">-</span></div>
+    <div class="result-row"><span class="label">⭐ Étoiles</span><span class="val" id="resStars">-</span></div>
+  </div>
+  <div class="result-actions">
+    <button class="btn-result primary" onclick="showConfig()">🔄 Rejouer</button>
+    <button class="btn-result danger" id="btnReview" onclick="startReview()">❌ Revoir mes erreurs (<span id="errCount">0</span>)</button>
+    <button class="btn-result secondary" onclick="showScreen('home')">🏠 Retour à l'accueil</button>
+  </div>
+</div>
+
+<!-- ====== OVERLAYS ====== -->
+<div class="overlay" id="overlay" onclick="closeAllPanels()"></div>
+
+<!-- LIST PANEL (right) -->
+<div class="rpanel" id="listPanel">
+  <div class="panel-head">
+    <span class="panel-title">📋 Toutes les tables</span>
+    <button class="btn-close-panel" onclick="closeAllPanels()">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="filter-row" id="listFilters"></div>
+    <div id="wordList"></div>
+  </div>
+</div>
+
+<!-- STATS PANEL (left) -->
+<div class="lpanel" id="statsPanel">
+  <div class="panel-head">
+    <span class="panel-title">📊 Statistiques</span>
+    <button class="btn-close-panel" onclick="closeAllPanels()">✕</button>
+  </div>
+  <div class="panel-body" id="statsBody"></div>
+  <div class="panel-footer">
+    <button class="btn-reset" onclick="openResetModal()">🗑️ Réinitialiser...</button>
+  </div>
+</div>
+
+<!-- RULES PANEL (right) -->
+<div class="rpanel" id="rulesPanel">
+  <div class="panel-head">
+    <span class="panel-title">📖 Astuces</span>
+    <button class="btn-close-panel" onclick="closeAllPanels()">✕</button>
+  </div>
+  <div class="panel-body">
+    <div class="rules-tabs" id="rulesTabs"></div>
+    <div id="rulesContent"></div>
+  </div>
+</div>
+
+<!-- RESET MODAL -->
+<div class="modal-overlay" id="resetModal">
+  <div class="modal-box">
+    <div class="modal-title">🗑️ Réinitialiser les données</div>
+    <label class="modal-check"><input type="checkbox" id="chkHistory" checked><label for="chkHistory">Historique des quiz</label></label>
+    <label class="modal-check"><input type="checkbox" id="chkWords" checked><label for="chkWords">Statistiques par opération</label></label>
+    <div class="modal-actions">
+      <button class="modal-btn cancel" onclick="closeResetModal()">Annuler</button>
+      <button class="modal-btn confirm" onclick="doReset()">Réinitialiser</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODE MODAL (bottom sheet) -->
+<div class="mode-overlay" id="modeOverlay">
+  <div class="mode-sheet">
+    <div class="mode-sheet-handle"></div>
+    <div class="mode-sheet-title">Comment veux-tu jouer ?</div>
+    <div class="mode-sheet-sub">Choisis ton mode pour cette session</div>
+    <div class="mode-cards">
+      <button class="mode-card selected" id="modeCardQCM" onclick="selectMode('qcm')">
+        <span class="mc-icon">🎯</span>
+        <div>
+          <div class="mc-title">Choix multiple</div>
+          <div class="mc-desc">4 réponses affichées — clique sur la bonne. Parfait pour s'entraîner !</div>
+        </div>
+      </button>
+      <button class="mode-card" id="modeCardKB" onclick="selectMode('keyboard')">
+        <span class="mc-icon">⌨️</span>
+        <div>
+          <div class="mc-title">Frappe la réponse</div>
+          <div class="mc-desc">Tape toi-même le résultat sur le pavé. Le vrai défi !</div>
+        </div>
+      </button>
+    </div>
+    <button class="mode-go-btn" onclick="confirmModeAndStart()">▶ C'est parti !</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+// Generate all multiplication facts ×2 to ×9
+const QUESTIONS = [];
+let id = 0;
+const EMOJIS = {2:'✌️',3:'🎲',4:'🍀',5:'⭐',6:'🎸',7:'🌈',8:'🎱',9:'🌟'};
+for (let t = 2; t <= 9; t++) {
+  for (let n = 1; n <= 10; n++) {
+    QUESTIONS.push({
+      id: id++,
+      table: t,
+      n: n,
+      answer: t * n,
+      cat: `×${t}`,
+      emoji: EMOJIS[t],
+      tip: `${t} × ${n} = ${t * n}`
+    });
+  }
+}
+
+// ============================================================
+// STATE
+// ============================================================
+let soundEnabled = localStorage.getItem('tbl_sound') !== 'off';
+let favs = new Set(JSON.parse(localStorage.getItem('tbl_favs') || '[]'));
+let stats = JSON.parse(localStorage.getItem('tbl_stats') || '{"history":[],"wordStats":{}}');
+let difficult = new Set(JSON.parse(localStorage.getItem('tbl_difficult') || '[]'));
+
+let quizSize = 5;
+let selectedThemes = new Set();
+let quizMode = 'qcm'; // 'qcm' | 'keyboard'
+let kbTyped = '';
+let kbLocked = false;
+let currentQuiz = [];
+let currentIdx = 0;
+let score = 0;
+let streak = 0;
+let bestStreak = 0;
+let wrongItems = [];
+let isReview = false;
+let timerHandle = null;
+let timerStart = null;
+const TIMER_MS = 2800;
+
+// ============================================================
+// AUDIO
+// ============================================================
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function beep(freq, dur, type='sine', vol=0.3, delay=0) {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    const t = ctx.currentTime + delay;
+    gain.gain.setValueAtTime(vol, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  } catch(e) {}
+}
+function soundCorrect() { beep(523,0.1); beep(659,0.15,undefined,undefined,0.1); }
+function soundWrong()   { beep(330,0.1); beep(277,0.12,undefined,undefined,0.1); beep(220,0.18,undefined,undefined,0.22); }
+function soundStreak()  { [523,659,784,1047].forEach((f,i) => beep(f,0.12,undefined,undefined,i*0.09)); }
+function playSound(fn) { if (soundEnabled) { try { fn(); } catch(e) {} } }
+
+// ============================================================
+// STORAGE
+// ============================================================
+function saveFavs() { localStorage.setItem('tbl_favs', JSON.stringify([...favs])); }
+function saveStats() { localStorage.setItem('tbl_stats', JSON.stringify(stats)); }
+function saveDifficult() { localStorage.setItem('tbl_difficult', JSON.stringify([...difficult])); }
+
+// ============================================================
+// SCREENS
+// ============================================================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'home') refreshHomeGrid();
+}
+
+// ============================================================
+// SPLASH
+// ============================================================
+window.addEventListener('DOMContentLoaded', () => {
+  const bar = document.getElementById('splashBar');
+  setTimeout(() => { bar.style.width = '100%'; }, 50);
+  setTimeout(() => showScreen('home'), 2500);
+  renderThemesGrid();
+  refreshHomeGrid();
+});
+
+// ============================================================
+// SOUND
+// ============================================================
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  localStorage.setItem('tbl_sound', soundEnabled ? 'on' : 'off');
+  document.getElementById('btnSound').textContent = soundEnabled ? '🔊 Son activé' : '🔇 Son coupé';
+  if (soundEnabled) playSound(soundCorrect);
+}
+
+// ============================================================
+// HOME GRID
+// ============================================================
+function refreshHomeGrid() {
+  const grid = document.getElementById('tablesGrid');
+  grid.innerHTML = '';
+  for (let t = 2; t <= 9; t++) {
+    const ws = Object.entries(stats.wordStats)
+      .filter(([k]) => QUESTIONS.find(q => q.id === parseInt(k))?.table === t)
+      .map(([,v]) => v);
+    const total = ws.reduce((a,v) => a + v.total, 0);
+    const ok    = ws.reduce((a,v) => a + v.ok, 0);
+    const pct   = total > 0 ? ok/total : -1;
+    let cls = '';
+    if (pct >= 0.8) cls = 'mastered';
+    else if (pct >= 0) cls = 'learning';
+    const chip = document.createElement('div');
+    chip.className = 'table-chip ' + cls;
+    chip.innerHTML = `×${t}<span class="chip-label">${pct >= 0 ? Math.round(pct*100)+'%' : '–'}</span>`;
+    grid.appendChild(chip);
+  }
+}
+
+// ============================================================
+// CONFIG
+// ============================================================
+function setSize(n) {
+  quizSize = n;
+  document.querySelectorAll('.btn-size').forEach(b => b.classList.toggle('active', parseInt(b.dataset.size) === n));
+}
+
+function renderThemesGrid() {
+  const grid = document.getElementById('themesGrid');
+  grid.innerHTML = '';
+
+  // --- ALÉATOIRE (pleine largeur, en premier) ---
+  const randomBtn = document.createElement('button');
+  randomBtn.className = 'btn-theme random-btn' + (selectedThemes.has('random') ? ' active' : '');
+  randomBtn.innerHTML = `<span class="theme-icon">🎲</span>Aléatoire — toutes les tables<span class="theme-badge">80</span>`;
+  randomBtn.onclick = () => toggleRandom(randomBtn);
+  grid.appendChild(randomBtn);
+
+  // Special themes
+  const specials = [
+    { id:'favs', icon:'⭐', label:'Favoris', count: favs.size },
+    { id:'difficult', icon:'🎯', label:'Difficiles', count: difficult.size }
+  ];
+  specials.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-theme' + (selectedThemes.has(s.id) ? ' active' : '');
+    btn.innerHTML = `<span class="theme-icon">${s.icon}</span>${s.label}<span class="theme-badge">${s.count}</span>`;
+    btn.onclick = () => toggleTheme(s.id, btn, s.count);
+    grid.appendChild(btn);
+  });
+
+  // Table themes
+  for (let t = 2; t <= 9; t++) {
+    const key = `×${t}`;
+    const count = QUESTIONS.filter(q => q.table === t).length;
+    const btn = document.createElement('button');
+    btn.className = 'btn-theme' + (selectedThemes.has(key) ? ' active' : '');
+    btn.innerHTML = `<span class="theme-icon">${EMOJIS[t]}</span>Table de ${t}<span class="theme-badge">${count}</span>`;
+    btn.onclick = () => toggleTheme(key, btn, count);
+    grid.appendChild(btn);
+  }
+  updateStartBtn();
+}
+
+function toggleRandom(btn) {
+  if (selectedThemes.has('random')) {
+    selectedThemes.delete('random');
+  } else {
+    // Désélectionner tout le reste, sélectionner uniquement random
+    selectedThemes.clear();
+    selectedThemes.add('random');
+    // Retirer visuellement les autres boutons actifs
+    document.querySelectorAll('.btn-theme:not(.random-btn)').forEach(b => b.classList.remove('active'));
+  }
+  btn.classList.toggle('active', selectedThemes.has('random'));
+  updateStartBtn();
+}
+
+function toggleTheme(key, btn, count) {
+  if (count === 0) return;
+  // Si random était sélectionné, le désélectionner
+  if (selectedThemes.has('random')) {
+    selectedThemes.delete('random');
+    document.querySelector('.random-btn').classList.remove('active');
+  }
+  if (selectedThemes.has(key)) selectedThemes.delete(key);
+  else selectedThemes.add(key);
+  btn.classList.toggle('active', selectedThemes.has(key));
+  updateStartBtn();
+}
+
+function updateStartBtn() {
+  document.getElementById('btnStart').disabled = selectedThemes.size === 0;
+}
+
+function showConfig() {
+  renderThemesGrid();
+  showScreen('config');
+}
+
+// ============================================================
+// MODE MODAL
+// ============================================================
+function openModeModal() {
+  // Remettre la sélection par défaut sur QCM visuellement
+  document.getElementById('modeCardQCM').classList.toggle('selected', quizMode === 'qcm');
+  document.getElementById('modeCardKB').classList.toggle('selected', quizMode === 'keyboard');
+  document.getElementById('modeOverlay').classList.add('open');
+}
+function closeModeModal() {
+  document.getElementById('modeOverlay').classList.remove('open');
+}
+function selectMode(m) {
+  quizMode = m;
+  document.getElementById('modeCardQCM').classList.toggle('selected', m === 'qcm');
+  document.getElementById('modeCardKB').classList.toggle('selected',  m === 'keyboard');
+}
+function confirmModeAndStart() {
+  closeModeModal();
+  startQuiz(false);
+}
+// Fermer en cliquant sur le fond
+document.getElementById('modeOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModeModal();
+});
+
+// ============================================================
+// QUIZ START
+// ============================================================
+function getPool() {
+  // Mode aléatoire = toutes les tables
+  if (selectedThemes.has('random')) return [...QUESTIONS];
+  let pool = [];
+  selectedThemes.forEach(theme => {
+    if (theme === 'favs') pool.push(...QUESTIONS.filter(q => favs.has(q.id)));
+    else if (theme === 'difficult') pool.push(...QUESTIONS.filter(q => difficult.has(q.id)));
+    else pool.push(...QUESTIONS.filter(q => q.cat === theme));
+  });
+  // deduplicate
+  const seen = new Set();
+  return pool.filter(q => { if (seen.has(q.id)) return false; seen.add(q.id); return true; });
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i > 0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function startQuiz(review) {
+  isReview = !!review;
+  let pool;
+  if (isReview) {
+    pool = wrongItems;
+  } else {
+    pool = getPool();
+    if (pool.length === 0) return;
+  }
+  currentQuiz = shuffle(pool).slice(0, isReview ? pool.length : quizSize);
+  currentIdx = 0; score = 0; streak = 0; bestStreak = 0; wrongItems = [];
+  showScreen('quiz');
+  renderQuestion();
+}
+
+function startReview() {
+  if (wrongItems.length === 0) return;
+  startQuiz(true);
+}
+
+// ============================================================
+// QUIZ RENDER
+// ============================================================
+function renderQuestion() {
+  clearTimer();
+  const q = currentQuiz[currentIdx];
+  const total = currentQuiz.length;
+  document.getElementById('quizProg').textContent = `Question ${currentIdx+1} / ${total}`;
+  document.getElementById('quizStars').textContent = getStars(score, currentIdx);
+  document.getElementById('quizBar').style.width = `${(currentIdx / total) * 100}%`;
+  document.getElementById('qEmoji').textContent = q.emoji;
+  document.getElementById('qText').textContent = `${q.table} × ${q.n} = ?`;
+  document.getElementById('feedbackBox').className = 'feedback-box';
+  document.getElementById('feedbackBox').innerHTML = '';
+  document.getElementById('btnNext').style.display = 'none';
+  // Reset timer bar
+  const bar = document.getElementById('timerBar');
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  bar.style.background = 'var(--green)';
+
+  if (quizMode === 'qcm') {
+    document.getElementById('qHint').textContent = 'Choisis la bonne réponse';
+    document.getElementById('answerGrid').style.display = 'grid';
+    document.getElementById('keyboardWrap').style.display = 'none';
+    renderAnswers(q);
+  } else {
+    document.getElementById('qHint').textContent = 'Tape le résultat et valide !';
+    document.getElementById('answerGrid').style.display = 'none';
+    document.getElementById('keyboardWrap').style.display = 'block';
+    renderKeyboard(q);
+  }
+}
+
+function renderAnswers(q) {
+  const grid = document.getElementById('answerGrid');
+  grid.innerHTML = '';
+  // generate 4 answers: correct + 3 wrong
+  const correctAns = q.answer;
+  const wrongs = new Set();
+  while (wrongs.size < 3) {
+    const offset = (Math.random() < 0.5 ? 1 : -1) * (Math.floor(Math.random()*4)+1);
+    const w = correctAns + offset;
+    if (w > 0 && w !== correctAns && !wrongs.has(w)) wrongs.add(w);
+  }
+  const choices = shuffle([correctAns, ...wrongs]);
+  choices.forEach(ans => {
+    const btn = document.createElement('button');
+    btn.className = 'btn-answer';
+    btn.textContent = ans;
+    btn.onclick = () => answer(ans, correctAns, q);
+    grid.appendChild(btn);
+  });
+}
+
+function getStars(sc, idx) {
+  if (idx === 0) return '⭐⭐⭐';
+  const pct = sc / idx;
+  if (pct >= 0.9) return '⭐⭐⭐';
+  if (pct >= 0.6) return '⭐⭐☆';
+  return '⭐☆☆';
+}
+
+// ============================================================
+// KEYBOARD MODE
+// ============================================================
+function renderKeyboard(q) {
+  kbTyped  = '';
+  kbLocked = false;
+  updateKbDisplay();
+
+  const grid = document.getElementById('kbGrid');
+  grid.innerHTML = '';
+
+  // Layout : 7 8 9 / 4 5 6 / 1 2 3 / ⌫ 0 ✓
+  const keys = [7,8,9, 4,5,6, 1,2,3, '⌫',0,'✓'];
+  keys.forEach(k => {
+    const btn = document.createElement('button');
+    const isDel = k === '⌫';
+    const isOk  = k === '✓';
+    btn.className = 'kb-key' + (isDel ? ' del' : isOk ? ' ok' : '');
+    btn.textContent = k;
+    if (isOk) {
+      btn.id = 'kbOkBtn';
+      btn.disabled = true;
+      btn.onclick = () => kbValidate(q);
+    } else if (isDel) {
+      btn.onclick = kbDelete;
+    } else {
+      btn.onclick = () => kbType(String(k));
+    }
+    grid.appendChild(btn);
+  });
+}
+
+function updateKbDisplay() {
+  const disp = document.getElementById('kbDisplay');
+  document.getElementById('kbValue').textContent = kbTyped || '';
+  // Curseur visible seulement si pas verrouillé et vide ou en cours
+  document.getElementById('kbCursor').style.display = kbLocked ? 'none' : 'inline-block';
+  // Activer/désactiver le bouton OK
+  const okBtn = document.getElementById('kbOkBtn');
+  if (okBtn) okBtn.disabled = (kbTyped === '' || kbLocked);
+}
+
+function kbType(digit) {
+  if (kbLocked || kbTyped.length >= 3) return;
+  kbTyped += digit;
+  updateKbDisplay();
+}
+
+function kbDelete() {
+  if (kbLocked) return;
+  kbTyped = kbTyped.slice(0, -1);
+  updateKbDisplay();
+}
+
+function kbValidate(q) {
+  if (kbTyped === '' || kbLocked) return;
+  kbLocked = true;
+  document.querySelectorAll('.kb-key').forEach(b => b.disabled = true);
+  const chosen  = parseInt(kbTyped, 10);
+  const correct = q.answer;
+  const isOk    = chosen === correct;
+
+  const disp = document.getElementById('kbDisplay');
+  disp.classList.add(isOk ? 'correct' : 'wrong');
+
+  processAnswer(isOk, q, correct, isOk ? null : chosen);
+}
+
+// ============================================================
+// ANSWER (QCM)
+// ============================================================
+function answer(chosen, correct, q) {
+  const btns = document.querySelectorAll('.btn-answer');
+  btns.forEach(b => { b.disabled = true; });
+
+  const isOk = chosen === correct;
+  btns.forEach(b => {
+    const v = parseInt(b.textContent);
+    if (v === correct) b.classList.add(isOk ? 'correct' : 'reveal');
+    else if (v === chosen && !isOk) b.classList.add('wrong');
+  });
+
+  processAnswer(isOk, q, correct, isOk ? null : chosen);
+}
+
+// ============================================================
+// SHARED ANSWER LOGIC
+// ============================================================
+function processAnswer(isOk, q, correct, wrongChosen) {
+  if (isOk) {
+    score++;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    playSound(streak >= 3 ? soundStreak : soundCorrect);
+    if (streak >= 3) showStreakBadge(streak);
+    showFeedback(true, q.tip);
+  } else {
+    streak = 0;
+    wrongItems.push(q);
+    playSound(soundWrong);
+    showFeedback(false, `La bonne réponse était : <strong>${correct}</strong>`);
+  }
+
+  // record stats
+  if (!isReview) {
+    const sid = q.id.toString();
+    if (!stats.wordStats[sid]) stats.wordStats[sid] = { ok:0, total:0 };
+    stats.wordStats[sid].total++;
+    if (isOk) stats.wordStats[sid].ok++;
+    saveStats();
+    updateDifficult();
+  }
+
+  document.getElementById('btnNext').style.display = 'block';
+  startTimer();
+}
+
+function showFeedback(ok, tip) {
+  const box = document.getElementById('feedbackBox');
+  box.className = 'feedback-box ' + (ok ? 'correct' : 'wrong');
+  box.innerHTML = `<span class="feedback-emoji">${ok ? '✅' : '❌'}</span>${tip}`;
+}
+
+function showStreakBadge(n) {
+  const b = document.getElementById('streakBadge');
+  document.getElementById('streakNum').textContent = n;
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), 2000);
+}
+
+// ============================================================
+// TIMER
+// ============================================================
+function startTimer() {
+  const bar = document.getElementById('timerBar');
+  bar.style.transition = 'none';
+  bar.style.width = '100%';
+  bar.style.background = 'var(--green)';
+  void bar.offsetWidth; // reflow
+  bar.style.transition = `width ${TIMER_MS}ms linear, background ${TIMER_MS*0.5}ms linear`;
+  bar.style.width = '0%';
+  bar.style.background = 'var(--red)';
+  clearTimeout(timerHandle);
+  timerHandle = setTimeout(nextQuestion, TIMER_MS);
+}
+
+function clearTimer() {
+  clearTimeout(timerHandle);
+  timerHandle = null;
+}
+
+function nextQuestion() {
+  clearTimer();
+  currentIdx++;
+  if (currentIdx >= currentQuiz.length) {
+    endGame();
+  } else {
+    renderQuestion();
+  }
+}
+
+// ============================================================
+// END GAME
+// ============================================================
+function endGame() {
+  if (!isReview) recordQuiz();
+  const total = currentQuiz.length;
+  const pct = score / total;
+  document.getElementById('resultTrophy').textContent = pct >= 0.9 ? '🏆' : pct >= 0.6 ? '🥈' : '💪';
+  document.getElementById('resultTitle').textContent = pct >= 0.9 ? 'Excellent !' : pct >= 0.6 ? 'Bien joué !' : 'Continue !';
+  document.getElementById('resultScore').innerHTML = `<span>${score}</span> / ${total} bonnes réponses`;
+  document.getElementById('resOk').textContent = score;
+  document.getElementById('resNok').textContent = total - score;
+  document.getElementById('resBest').textContent = `${bestStreak} consécutive${bestStreak>1?'s':''}`;
+  const stars = getStars(score, total);
+  document.getElementById('resStars').textContent = stars;
+  document.getElementById('errCount').textContent = wrongItems.length;
+  document.getElementById('btnReview').style.display = wrongItems.length > 0 ? 'flex' : 'none';
+  showScreen('result');
+}
+
+function recordQuiz() {
+  const total = currentQuiz.length;
+  const themeLabel = selectedThemes.has('random')
+    ? '🎲 Aléatoire'
+    : [...selectedThemes].join(', ');
+  stats.history.unshift({
+    theme: themeLabel,
+    n: total, ok: score,
+    pct: Math.round(score/total*100),
+    date: new Date().toLocaleDateString('fr-FR')
+  });
+  if (stats.history.length > 10) stats.history = stats.history.slice(0,10);
+  saveStats();
+}
+
+function updateDifficult() {
+  QUESTIONS.forEach(q => {
+    const ws = stats.wordStats[q.id.toString()];
+    if (!ws || ws.total < 2) return;
+    const pct = ws.ok / ws.total;
+    if (pct < 0.7) difficult.add(q.id);
+    else difficult.delete(q.id);
+  });
+  saveDifficult();
+}
+
+// ============================================================
+// PANELS
+// ============================================================
+function openPanel(id) {
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById(id).classList.add('open');
+}
+function closeAllPanels() {
+  document.getElementById('overlay').classList.remove('open');
+  ['listPanel','statsPanel','rulesPanel'].forEach(id => document.getElementById(id).classList.remove('open'));
+}
+
+// ============================================================
+// LIST PANEL
+// ============================================================
+let listFilter = 'all';
+function openList() {
+  renderList();
+  openPanel('listPanel');
+}
+
+function renderList() {
+  // Filters
+  const filters = document.getElementById('listFilters');
+  const cats = ['all', ...([2,3,4,5,6,7,8,9].map(t => `×${t}`)), 'favs'];
+  filters.innerHTML = cats.map(c => {
+    const label = c === 'all' ? 'Tout' : c === 'favs' ? '⭐ Favoris' : c;
+    return `<button class="filter-pill${c===listFilter?' active':''}" onclick="setListFilter('${c}')">${label}</button>`;
+  }).join('');
+
+  const list = document.getElementById('wordList');
+  let items = QUESTIONS;
+  if (listFilter !== 'all') {
+    if (listFilter === 'favs') items = items.filter(q => favs.has(q.id));
+    else items = items.filter(q => q.cat === listFilter);
+  }
+  list.innerHTML = items.map(q => {
+    const ws = stats.wordStats[q.id.toString()];
+    const pct = ws && ws.total > 0 ? Math.round(ws.ok/ws.total*100)+'%' : '–';
+    const isFav = favs.has(q.id);
+    return `<div class="word-row">
+      <span class="wr-icon">${q.emoji}</span>
+      <span class="wr-label">${q.table} × ${q.n} = ${q.answer}</span>
+      <span class="wr-result">${pct}</span>
+      <button class="wr-fav" onclick="toggleFav(${q.id})">${isFav?'⭐':'☆'}</button>
+    </div>`;
+  }).join('');
+}
+
+function setListFilter(f) {
+  listFilter = f;
+  renderList();
+}
+
+function toggleFav(id) {
+  if (favs.has(id)) favs.delete(id); else favs.add(id);
+  saveFavs();
+  renderList();
+}
+
+// ============================================================
+// STATS PANEL
+// ============================================================
+function openStats() {
+  renderStats();
+  openPanel('statsPanel');
+}
+
+function renderStats() {
+  const body = document.getElementById('statsBody');
+  const h = stats.history;
+  const avgPct = h.length > 0 ? Math.round(h.reduce((a,v)=>a+v.pct,0)/h.length) : null;
+
+  // SVG chart
+  const pts = h.slice().reverse();
+  let svgPath = '';
+  let svgDots = '';
+  if (pts.length > 1) {
+    const w = 290, hh = 60, pad = 12;
+    const xs = pts.map((_, i) => pad + (i / (pts.length-1)) * (w - pad*2));
+    const ys = pts.map(p => hh - pad - (p.pct/100)*(hh-pad*2));
+    svgPath = `<polyline points="${xs.map((x,i)=>`${x},${ys[i]}`).join(' ')}" fill="none" stroke="url(#grad)" stroke-width="2.5" stroke-linecap="round"/>`;
+    svgDots = pts.map((p,i) => {
+      const col = p.pct>=80?'#2ecc71':p.pct>=60?'#f39c12':'#e74c3c';
+      return `<circle cx="${xs[i]}" cy="${ys[i]}" r="4" fill="${col}"/>`;
+    }).join('');
+  }
+  const svg = `<svg class="svg-chart" viewBox="0 0 290 60">
+    <defs><linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#4f8ef7"/><stop offset="100%" stop-color="#f76fae"/></linearGradient></defs>
+    ${pts.length > 1 ? svgPath + svgDots : '<text x="145" y="35" text-anchor="middle" fill="#ccc" font-size="11">Pas encore de données</text>'}
+  </svg>`;
+
+  // Best/worst
+  const ws = Object.entries(stats.wordStats).filter(([,v]) => v.total >= 2);
+  const best = ws.sort((a,b)=>(b[1].ok/b[1].total)-(a[1].ok/a[1].total)).slice(0,5);
+  const worst = ws.sort((a,b)=>(a[1].ok/a[1].total)-(b[1].ok/b[1].total)).slice(0,5);
+
+  const renderItems = (arr, colorCls) => arr.map(([sid,v]) => {
+    const q = QUESTIONS.find(q => q.id === parseInt(sid));
+    const pct = Math.round(v.ok/v.total*100);
+    return `<div class="stat-row">
+      <span class="label">${q?`${q.table}×${q.n}`:sid}</span>
+      <div class="stat-bar-wrap"><div class="stat-bar ${colorCls}" style="width:${pct}%"></div></div>
+      <span class="pct">${pct}%</span>
+    </div>`;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="stat-big">
+      <div class="val">${avgPct !== null ? avgPct+'%' : '–'}</div>
+      <div class="sub">Taux de réussite moyen</div>
+    </div>
+    <div class="stat-section">
+      <h4>📈 Évolution (10 derniers)</h4>
+      ${svg}
+    </div>
+    <div class="stat-section">
+      <h4>📋 Historique</h4>
+      ${h.length === 0 ? '<p style="color:#aaa;font-size:.85rem">Aucun quiz terminé</p>' : h.map(e => `
+        <div class="history-item">
+          <div class="hi-top">
+            <span class="hi-theme">${e.theme}</span>
+            <span class="hi-score ${e.pct>=80?'great':e.pct>=60?'ok':'bad'}">${e.pct}%</span>
+          </div>
+          <div class="hi-sub">${e.n} questions · ${e.date}</div>
+        </div>`).join('')}
+    </div>
+    ${worst.length > 0 ? `<div class="stat-section"><h4>🔴 Plus difficiles</h4>${renderItems(worst,'bad')}</div>` : ''}
+    ${best.length > 0 ? `<div class="stat-section"><h4>🟢 Mieux maîtrisées</h4>${renderItems(best,'good')}</div>` : ''}
+  `;
+}
+
+// ============================================================
+// RULES PANEL
+// ============================================================
+function openRules() {
+  renderRules();
+  openPanel('rulesPanel');
+}
+
+let rulesTab = 0;
+const RULES_TABS = ['×2 à ×5', '×6 à ×9', '🎯 Astuces', '🔁 Commutativité'];
+const RULES_CONTENT = [
+  `<table class="rules-table"><tr><th>Table</th><th>Astuce</th><th>Exemples</th></tr>
+    <tr><td>×2</td><td>Doubler le nombre</td><td>6×2 = 6+6 = 12</td></tr>
+    <tr><td>×3</td><td>Tripler (×2 puis +1×)</td><td>7×3 = 14+7 = 21</td></tr>
+    <tr><td>×4</td><td>Doubler deux fois</td><td>6×4 = (6×2)×2 = 24</td></tr>
+    <tr><td>×5</td><td>Moitié de ×10</td><td>8×5 = 80÷2 = 40</td></tr>
+  </table>
+  <div class="rules-tip">💡 La table de ×5 se termine toujours par 0 ou 5 !</div>`,
+
+  `<table class="rules-table"><tr><th>Table</th><th>Astuce</th><th>Exemples</th></tr>
+    <tr><td>×6</td><td>×5 puis +1×</td><td>7×6 = 35+7 = 42</td></tr>
+    <tr><td>×7</td><td>La plus difficile !</td><td>7×7 = 49 (à mémoriser)</td></tr>
+    <tr><td>×8</td><td>Doubler 3 fois</td><td>3×8 = 6×4 = 12×2 = 24</td></tr>
+    <tr><td>×9</td><td>×10 puis −1×</td><td>7×9 = 70−7 = 63</td></tr>
+  </table>
+  <div class="rules-tip">💡 La somme des chiffres de ×9 vaut toujours 9 ! (27→2+7=9)</div>`,
+
+  `<div class="rules-green">✅ Si tu connais 3×7=21, tu sais aussi 7×3=21 !</div>
+  <br>
+  <table class="rules-table"><tr><th>Truc</th><th>Explication</th></tr>
+    <tr><td>×9 : chiffres qui s'inversent</td><td>1×9=09, 2×9=18, 3×9=27…</td></tr>
+    <tr><td>×11 jusqu'à 9</td><td>3×11=33 (chiffre répété)</td></tr>
+    <tr><td>Carré du milieu ×5</td><td>5×5=25, 5×6=30…</td></tr>
+  </table>
+  <div class="rules-tip">💡 ×4 = doubler deux fois : 7×4 → 7×2=14 → 14×2=28</div>`,
+
+  `<div class="rules-green">🔁 La multiplication est <strong>commutative</strong> : a×b = b×a</div><br>
+  <p style="font-size:.9rem;color:#555;line-height:1.6">Cela veut dire que tu n'as pas besoin d'apprendre deux fois la même chose !</p>
+  <br>
+  <table class="rules-table"><tr><th>Si tu sais…</th><th>Tu sais aussi…</th></tr>
+    <tr><td>3×7 = 21</td><td>7×3 = 21</td></tr>
+    <tr><td>6×8 = 48</td><td>8×6 = 48</td></tr>
+    <tr><td>4×9 = 36</td><td>9×4 = 36</td></tr>
+  </table>`
+];
+
+function renderRules() {
+  const tabs = document.getElementById('rulesTabs');
+  tabs.innerHTML = RULES_TABS.map((t,i) =>
+    `<button class="rules-tab${i===rulesTab?' active':''}" onclick="setRulesTab(${i})">${t}</button>`
+  ).join('');
+  document.getElementById('rulesContent').innerHTML = RULES_CONTENT[rulesTab];
+}
+
+function setRulesTab(i) {
+  rulesTab = i;
+  renderRules();
+}
+
+// ============================================================
+// RESET MODAL
+// ============================================================
+function openResetModal() {
+  document.getElementById('resetModal').classList.add('open');
+}
+function closeResetModal() {
+  document.getElementById('resetModal').classList.remove('open');
+}
+function doReset() {
+  if (document.getElementById('chkHistory').checked) {
+    stats.history = [];
+  }
+  if (document.getElementById('chkWords').checked) {
+    stats.wordStats = {};
+    difficult.clear();
+    saveDifficult();
+  }
+  saveStats();
+  closeResetModal();
+  renderStats();
+  refreshHomeGrid();
+}
+</script>
+</body>
+</html>
