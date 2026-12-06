@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14121f">
+<title>Mes outils</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #14121f;
+    --bg2: #1d1a2e;
+    --card: rgba(255,255,255,.055);
+    --card-hover: rgba(255,255,255,.09);
+    --border: rgba(255,255,255,.09);
+    --ink: #f4f1ea;
+    --muted: #a19db5;
+    --accent: #ff9b5e;
+    --accent2: #c58cff;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    padding: 0 18px 48px;
+    overflow-x: hidden;
+  }
+  /* Halos de couleur en fond */
+  body::before, body::after {
+    content: ""; position: fixed; z-index: -1; border-radius: 50%;
+    filter: blur(90px); opacity: .55; pointer-events: none;
+  }
+  body::before { width: 420px; height: 420px; top: -160px; left: -140px; background: #ff7a45; opacity: .35; }
+  body::after  { width: 460px; height: 460px; bottom: -200px; right: -160px; background: #7d4dff; opacity: .35; }
+
+  main { max-width: 760px; margin: 0 auto; }
+
+  header { padding: 56px 4px 28px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: .78rem; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 14px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 10px #4ade80; }
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-size: clamp(2.3rem, 9vw, 3.4rem);
+    line-height: 1.05; margin: 0 0 10px; font-weight: 700;
+  }
+  h1 span {
+    background: linear-gradient(100deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .sub { color: var(--muted); margin: 0; font-size: 1rem; }
+
+  .search {
+    position: relative; margin: 8px 0 24px;
+  }
+  .search input {
+    width: 100%; padding: 15px 16px 15px 46px;
+    font: inherit; font-size: 1rem; color: var(--ink);
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    outline: none; transition: border-color .2s, background .2s;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .search input::placeholder { color: var(--muted); }
+  .search input:focus { border-color: var(--accent); background: var(--card-hover); }
+  .search svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); opacity: .6; }
+
+  .grid {
+    display: grid; gap: 14px;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
+  a.tool {
+    position: relative; display: flex; align-items: center; gap: 14px;
+    padding: 18px; border-radius: 20px;
+    background: var(--card); border: 1px solid var(--border);
+    text-decoration: none; color: inherit;
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: transform .2s ease, background .2s, border-color .2s;
+    opacity: 0; animation: rise .5s ease forwards;
+  }
+  a.tool:hover { transform: translateY(-3px); background: var(--card-hover); border-color: rgba(255,255,255,.18); }
+  a.tool:active { transform: scale(.98); }
+  .icon {
+    flex: 0 0 52px; height: 52px; border-radius: 15px;
+    display: grid; place-items: center; font-size: 1.6rem;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.15);
+  }
+  .txt { min-width: 0; flex: 1; }
+  .name { font-weight: 600; font-size: 1.02rem; line-height: 1.25; }
+  .file { color: var(--muted); font-size: .78rem; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .arrow { opacity: .35; transition: opacity .2s, transform .2s; flex: 0 0 auto; }
+  a.tool:hover .arrow { opacity: .9; transform: translateX(3px); }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .skeleton {
+    height: 90px; border-radius: 20px; background: var(--card); border: 1px solid var(--border);
+    position: relative; overflow: hidden;
+  }
+  .skeleton::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.06), transparent);
+    animation: shimmer 1.3s infinite;
+  }
+  @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+  .msg { color: var(--muted); text-align: center; padding: 40px 10px; grid-column: 1 / -1; }
+
+  footer { margin-top: 40px; text-align: center; color: var(--muted); font-size: .8rem; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow"><span class="dot"></span><span id="count">Chargement…</span></div>
+    <h1>Mes <span>outils</span></h1>
+    <p class="sub" id="greet">Petites applis maison, prêtes à l'emploi.</p>
+  </header>
+
+  <div class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Rechercher un outil…" autocomplete="off">
+  </div>
+
+  <div class="grid" id="list">
+    <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+  </div>
+
+  <footer id="foot"></footer>
+</main>
+
+<script>
+  // Détecte le repository à partir de l'adresse : utilisateur.github.io/NOM-REPO/
+  const user = location.hostname.split('.')[0];
+  const repo = location.pathname.split('/')[1];
+  const list = document.getElementById('list');
+  const countEl = document.getElementById('count');
+  const q = document.getElementById('q');
+  let tools = [];
+
+  // Salutation selon l'heure
+  const h = new Date().getHours();
+  document.getElementById('greet').textContent =
+    (h < 6 ? 'Bonne nuit' : h < 18 ? 'Bonjour' : 'Bonsoir') + ' Alex, que veux-tu calculer aujourd\'hui ?';
+
+  // Icône choisie selon des mots-clés du nom ou du titre
+  const ICONS = [
+    [/spritz|cocktail|apéro|apero|boisson|vin|bière|biere/, '🍹'],
+    [/calcul|calculat/, '🧮'],
+    [/budget|argent|finance|prix|tarif|devis|tva|marge/, '💶'],
+    [/temps|heure|minuteur|timer|chrono/, '⏱️'],
+    [/date|agenda|calendrier|planning/, '📅'],
+    [/recette|cuisine|repas/, '🍳'],
+    [/voyage|trajet|route|km|carburant|essence|recharge/, '🚗'],
+    [/convert|conversion|unité|unite/, '🔄'],
+    [/note|texte|écrire|ecrire/, '📝'],
+    [/révision|revision|école|ecole|quiz|math/, '📚'],
+    [/jeu|game/, '🎲'],
+    [/santé|sante|sport|poids/, '💪'],
+  ];
+  function iconFor(s) {
+    const t = s.toLowerCase();
+    for (const [re, ic] of ICONS) if (re.test(t)) return ic;
+    return '✨';
+  }
+
+  // Couleur stable dérivée du nom du fichier
+  function colorFor(s) {
+    let n = 0; for (const c of s) n = (n * 31 + c.charCodeAt(0)) % 360;
+    return `linear-gradient(135deg, hsl(${n} 85% 62%), hsl(${(n + 45) % 360} 80% 52%))`;
+  }
+
+  function prettify(file) {
+    const s = file.replace(/\.html?$/i, '').replace(/[-_]+/g, ' ');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  async function getTitle(file) {
+    try {
+      const r = await fetch(encodeURI(file));
+      const t = await r.text();
+      const m = t.match(/<title>([^<]*)<\/title>/i);
+      if (m && m[1].trim()) return m[1].trim();
+    } catch (e) {}
+    return prettify(file);
+  }
+
+  function render(items) {
+    list.innerHTML = '';
+    if (!items.length) {
+      list.innerHTML = '<p class="msg">' + (tools.length ? 'Aucun outil ne correspond.' : 'Aucun outil pour le moment.') + '</p>';
+      return;
+    }
+    items.forEach((t, i) => {
+      const a = document.createElement('a');
+      a.className = 'tool';
+      a.href = encodeURI(t.file);
+      a.style.animationDelay = (i * 60) + 'ms';
+      a.innerHTML =
+        '<div class="icon"></div>' +
+        '<div class="txt"><div class="name"></div><div class="file"></div></div>' +
+        '<svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      const ic = a.querySelector('.icon');
+      ic.textContent = iconFor(t.file + ' ' + t.title);
+      ic.style.background = colorFor(t.file);
+      a.querySelector('.name').textContent = t.title;
+      a.querySelector('.file').textContent = t.file;
+      list.appendChild(a);
+    });
+  }
+
+  q.addEventListener('input', () => {
+    const s = q.value.trim().toLowerCase();
+    render(tools.filter(t => (t.title + ' ' + t.file).toLowerCase().includes(s)));
+  });
+
+  async function load() {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${user}/${repo}/contents/`);
+      if (!r.ok) throw new Error(r.status);
+      const items = await r.json();
+      const files = items
+        .filter(i => i.type === 'file' && /\.html?$/i.test(i.name) && i.name.toLowerCase() !== 'index.html')
+        .map(i => i.name);
+
+      tools = await Promise.all(files.map(async f => ({ file: f, title: await getTitle(f) })));
+      tools.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
+
+      countEl.textContent = tools.length + (tools.length > 1 ? ' outils disponibles' : ' outil disponible');
+      render(tools);
+    } catch (e) {
+      countEl.textContent = 'Hors ligne';
+      list.innerHTML = '<p class="msg">Impossible de charger la liste pour le moment.<br>Réessaie dans quelques minutes.</p>';
+    }
+    document.getElementById('foot').innerHTML =
+      `Hébergé sur GitHub Pages · <a href="https://github.com/${user}/${repo}">voir le dépôt</a>`;
+  }
+  load();
+</script>
+</body>
+</html>
